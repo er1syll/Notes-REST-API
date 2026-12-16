@@ -19,10 +19,10 @@ def _generate_id() -> int:
 
 
 @router.get("", response_model=list[NoteRead])
-def list_todos(
+def list_notes(
     pagination: PaginationDep,
     done: Annotated[bool | None, Query(description="Filter by completion status")] = None,
-    q: Annotated[str | None, Query(min_length=1, description="Search text in title or description")] = None,
+    q: Annotated[str | None, Query(min_length=1, description="Search text in title or content")] = None,
 ) -> list[NoteRead]:
     items = list(notes_db.values())
 
@@ -35,11 +35,10 @@ def list_todos(
             note
             for note in items
             if needle in note.title.lower()
-            or (note.description is not None and needle in note.description.lower())
+            or (note.content is not None and needle in note.content.lower())
         ]
 
     return items[pagination.offset : pagination.offset + pagination.limit]
-
 
 
 @router.get("/{note_id}", response_model=NoteRead)
